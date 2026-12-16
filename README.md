@@ -41,6 +41,8 @@ to extract your todos from comments.
 
 ## Usage in command line
 
+Leasot 15 requires Node.js 26 or later. Use Leasot 14 if you run an older Node.js version.
+
 ```bash
 npm install --global leasot
 ```
@@ -50,7 +52,7 @@ npm install --global leasot
 ```bash
 $ leasot --help
 
-Usage: leasot [options] <file ...>
+Usage: leasot [options] [file...]
 
 Parse and output TODOs and FIXMEs from comments in your files
 
@@ -110,7 +112,7 @@ run `leasot` in a CI tool to generate todos.
         "todo-ci": "leasot -x --reporter markdown 'src/**/*.js' > TODO.md"
     },
     "devDependencies": {
-        "leasot": "^7.0.0"
+        "leasot": "^15.0.0"
     }
 }
 ```
@@ -124,22 +126,16 @@ npm install --save-dev leasot
 ### Programmatic Examples
 
 ```js
-const fs = require('fs');
-const leasot = require('leasot');
+import { readFileSync } from 'node:fs';
+import { extname } from 'node:path';
+import { parse, report } from 'leasot';
 
-const contents = fs.readFileSync('./contents.js', 'utf8');
-// get the filetype of the file, or force a special parser
-const filetype = path.extname('./contents.js');
-// add file for better reporting
-const file = 'contents.js';
-const todos = leasot.parse(contents, { extension: filetype, filename: file });
-
-// -> todos now contains the array of todos/fixme parsed
-
-const output = leasot.report(todos, 'json', { spacing: 2 });
+const filename = 'contents.js';
+const contents = readFileSync(filename, 'utf8');
+const todos = await parse(contents, { extension: extname(filename), filename });
+const output = await report(todos, 'json', { spacing: 2 });
 
 console.log(output);
-// -> json output of the todos
 ```
 
 ### Leasot with build tools
@@ -151,21 +147,21 @@ console.log(output);
 ## API
 
 ```js
-const leasot = require('leasot');
+import * as leasot from 'leasot';
 ```
 
 See [main exported functions](src/index.ts)
 
 Mainly, you should be using 2 functions:
 
-- [parse](https://pgilad.github.io/leasot/index.html#parse) for parsing file contents
-- [report](https://pgilad.github.io/leasot/index.html#report) for reporting the todos
+- [parse](https://pgilad.github.io/leasot/functions/index.parse.html) for parsing file contents
+- [report](https://pgilad.github.io/leasot/functions/index.report.html) for reporting the todos
 
 [Type documentation](https://pgilad.github.io/leasot)
 
 ## Built-in Reporters
 
-See [built-in reporters](https://pgilad.github.io/leasot/enums/builtinreporters.html)
+See [built-in reporters](https://pgilad.github.io/leasot/enums/definitions.BuiltinReporters.html)
 
 ## License
 

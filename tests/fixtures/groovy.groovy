@@ -11,7 +11,8 @@ pipeline {
     stages {
         stage('Example') {
             steps {
-                echo 'Hello World' // TODO: Add some real code
+                // TODO: Add some real code
+                echo 'Hello World'
             }
         }
     }

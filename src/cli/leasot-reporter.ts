@@ -1,15 +1,10 @@
 #!/usr/bin/env node
 
 import { program } from 'commander';
-import fs from 'fs';
-
+import { readFileSync } from 'node:fs';
 import cli from './cli-reporter.js';
-import path from 'path';
-import { fileURLToPath } from 'node:url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
-const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '../../package.json'), 'utf-8'));
+const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 
 const list = (val: string): string[] => val.split(',');
 
@@ -17,7 +12,7 @@ const list = (val: string): string[] => val.split(',');
 program
     .description('Report todos and fixmes from json files or stream')
     .version(pkg.version)
-    .usage('[options] <file ...>')
+    .argument('[file...]', 'JSON files or glob patterns to report')
     .option('-i, --ignore <patterns>', 'add ignore patterns', list, [])
     .option('-r, --reporter [reporter]', 'use reporter (table|json|xml|markdown|vscode|raw) (default: table)', 'table')
     .option('-x, --exit-nicely', 'exit with exit code 0 even if todos/fixmes are found', false)

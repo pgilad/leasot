@@ -6,11 +6,7 @@ import eol from 'eol';
 import normalize from 'normalize-path';
 import stripAnsi from 'strip-ansi';
 import fs from 'fs';
-import { fileURLToPath } from 'node:url';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
-const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '../package.json'), 'utf-8'));
+const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 function getFixturePath(file: string): string {
     return normalize(path.join('./tests/fixtures/', file));
@@ -19,8 +15,8 @@ function getFixturePath(file: string): string {
 function testCli(files: string[], extraArgs: string[] = [], cb: (exitCode: number, log: string[]) => void) {
     const args: string[] = [pkg.bin.leasot].concat(files.map(getFixturePath).concat(extraArgs)).filter(Boolean);
 
-    const cp = childProcess.spawn('node', args, {
-        cwd: path.resolve(__dirname, '..'),
+    const cp = childProcess.spawn(process.execPath, args, {
+        cwd: new URL('..', import.meta.url),
         env: process.env,
         stdio: [process.stdin, 'pipe', 'pipe'],
     });

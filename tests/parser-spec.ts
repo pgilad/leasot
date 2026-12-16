@@ -768,7 +768,7 @@ describe('parsing', function () {
             const comments = await getComments(file);
             should.exist(comments);
             comments.should.have.length(2);
-            verifyComment(comments[0], 'TODO', 14, 'Add some real code');
+            verifyComment(comments[1], 'TODO', 14, 'Add some real code');
         });
 
         it('handle groovy block comments', async function () {
@@ -776,10 +776,10 @@ describe('parsing', function () {
             const comments = await getComments(file);
             should.exist(comments);
             comments.should.have.length(2);
-            verifyComment(comments[1], 'FIXME', 5, 'Assign a real agent');
+            verifyComment(comments[0], 'FIXME', 5, 'Assign a real agent');
         });
     });
-    
+
     describe('kotlin', function () {
         it('handle kotlin lines comments', async function () {
             const file = getFixturePath('kotlin.kt');

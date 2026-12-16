@@ -3,14 +3,9 @@
 import { program } from 'commander';
 import cli from './cli.js';
 import { ExtensionsDb } from '../definitions.js';
-import fs from 'fs';
-import path from 'path';
+import { readFileSync } from 'node:fs';
 
-import { fileURLToPath } from 'node:url';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
-const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '../../package.json'), 'utf-8'));
+const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 
 const list = (val: string): string[] => val.split(',');
 
@@ -30,7 +25,7 @@ const parseAssociateParser = (val: string, req: ExtensionsDb): ExtensionsDb => {
 program
     .description(pkg.description)
     .version(pkg.version)
-    .usage('[options] <file ...>')
+    .argument('[file...]', 'files or glob patterns to scan')
     .option(
         '-A, --associate-parser [ext,parser]',
         'associate unknown extensions with bundled parsers (parser optional / default: defaultParser)',

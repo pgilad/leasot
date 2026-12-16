@@ -1,14 +1,12 @@
 {
     "compilerOptions": {
-        "moduleResolution": "Node",
-        "module": "ES2020",
-        "target": "ES2020",
-        "lib": ["ES2020"],
+        "module": "NodeNext",
+        "target": "ES2024",
+        "lib": ["ES2024"],
+        "rootDir": "./src",
         "declaration": true,
         "outDir": "./dist",
         "newLine": "lf",
-        "allowSyntheticDefaultImports": true, // To provide backwards compatibility, Node.js allows you to import most CommonJS packages with a default import. This flag tells TypeScript that it's okay to use import on CommonJS modules.
-        "resolveJsonModule": false,
         "stripInternal": true,
         "strict": false,
         "noImplicitAny": true,
@@ -25,5 +23,5 @@
         "skipLibCheck": true
     },
     "include": ["src/**/*.ts"],
-    "typeRoots": ["node_modules/@types", "src/types"]
+    "types": ["node"]
 }
