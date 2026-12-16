@@ -37,7 +37,7 @@
     "should": "^13.2.3",
     "tsx": "^4.23.16",
     "typedoc": "^0.28.20",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.2",
     "typescript-build": "npm:typescript@^7.0.2"
   },
   "engines": {
