@@ -8,5 +8,7 @@ updates:
           time: '07:00'
           timezone: Israel
       open-pull-requests-limit: 5
-      reviewers:
-          - pgilad
+    - package-ecosystem: github-actions
+      directory: '/'
+      schedule:
+          interval: weekly

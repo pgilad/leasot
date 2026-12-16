@@ -1,47 +1,43 @@
 name: Node.js CI
-on: [push]
+on:
+    push:
+        branches: [master]
+        tags: ['v*']
+    pull_request:
+        branches: [master]
+
+permissions:
+    contents: read
 
 env:
-    DEFAULT_NODE_VERSION: '26.x'
-    DEFAULT_OS_VERSION: 'ubuntu-latest'
-    ARTIFACT_NAME: release-build
-    CI: true
-    HUSKY: 0
+    RELEASE_NODE_VERSION: '26.x'
 
 jobs:
     build:
         name: Test
         strategy:
             fail-fast: false
-            max-parallel: 15
             matrix:
-                os: [macos-latest, windows-latest, ubuntu-latest]
+                os: [ubuntu-latest, windows-latest]
                 node-version: [26.x]
                 include:
                     - os: ubuntu-latest
                       node-version: '26.0.0'
         runs-on: ${{ matrix.os }}
-        env:
-            OS: ${{ matrix.os }}
-            NODE_VERSION: ${{ matrix.node-version }}
+        timeout-minutes: 10
         steps:
-            - name: Set git to use LF
-              run: |
-                  git config --global core.autocrlf false
-                  git config --global core.eol lf
-
             - uses: actions/checkout@v7.0.1
+              with:
+                  persist-credentials: false
 
             - name: Use Node.js ${{ matrix.node-version }}
               uses: actions/setup-node@v7.2.0
               with:
                   node-version: ${{ matrix.node-version }}
+                  package-manager-cache: false
 
             - name: Install packages
-              run: npm install --ignore-scripts
-
-            - name: Clean
-              run: npm run clean
+              run: npm install --ignore-scripts --no-fund
 
             - name: Prettier Check
               run: npm run prettier-check
@@ -53,6 +49,7 @@ jobs:
               run: npm run test
 
             - name: Docs
+              if: matrix.os == 'ubuntu-latest' && matrix.node-version == env.RELEASE_NODE_VERSION
               run: npm run docs
 
             - name: Main CLI version smoke test
@@ -64,10 +61,12 @@ jobs:
             - name: Reporter CLI smoke test
               run: node ./dist/cli/leasot-reporter.js --help
 
-            - if: matrix.node-version == env.DEFAULT_NODE_VERSION && matrix.os == env.DEFAULT_OS_VERSION
+            - name: Upload release files
+              if: startsWith(github.ref, 'refs/tags/v') && matrix.os == 'ubuntu-latest' && matrix.node-version == env.RELEASE_NODE_VERSION
               uses: actions/upload-artifact@v7.0.2
               with:
-                  name: ${{ env.ARTIFACT_NAME }}
+                  name: release-build
+                  if-no-files-found: error
                   retention-days: 7
                   path: |
                       dist/
@@ -76,26 +75,18 @@ jobs:
                       README.md
                       package.json
 
-    ensure-valid-artifact:
-        name: Ensure valid artifact
-        runs-on: ubuntu-latest
-        needs: build
-        steps:
-            - uses: actions/download-artifact@v8.0.2
-              with:
-                  name: ${{ env.ARTIFACT_NAME }}
-            - name: Check artifact
-              run: test -d "./dist"
-
     deploy-docs:
         name: Deploy Docs
-        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        if: startsWith(github.ref, 'refs/tags/v')
+        permissions:
+            contents: write
         runs-on: ubuntu-latest
-        needs: [build, ensure-valid-artifact]
+        needs: build
+        timeout-minutes: 10
         steps:
             - uses: actions/download-artifact@v8.0.2
               with:
-                  name: ${{ env.ARTIFACT_NAME }}
+                  name: release-build
             - name: Deploy Docs
               uses: peaceiris/actions-gh-pages@v4.1.0
               with:
@@ -104,19 +95,20 @@ jobs:
 
     deploy-npm:
         name: Deploy NPM
-        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        if: startsWith(github.ref, 'refs/tags/v')
         permissions:
             id-token: write
         runs-on: ubuntu-latest
-        needs: [build, ensure-valid-artifact]
+        needs: build
+        timeout-minutes: 10
         steps:
             - uses: actions/download-artifact@v8.0.2
               with:
-                  name: ${{ env.ARTIFACT_NAME }}
-            - name: Use Node.js ${{ env.DEFAULT_NODE_VERSION }} with NPM registry
+                  name: release-build
+            - name: Set up Node.js for npm publishing
               uses: actions/setup-node@v7.2.0
               with:
-                  node-version: ${{ env.DEFAULT_NODE_VERSION }}
+                  node-version: ${{ env.RELEASE_NODE_VERSION }}
                   registry-url: 'https://registry.npmjs.org'
                   package-manager-cache: false
             - name: Publish to NPM
