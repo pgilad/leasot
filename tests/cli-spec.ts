@@ -33,6 +33,18 @@ function testCli(files: string[], extraArgs: string[] = [], cb: (exitCode: numbe
 }
 
 describe('check cli', function () {
+    it('prints a terminal location for each comment', function (callback) {
+        testCli(['coffee.coffee'], ['--reporter', 'terminal'], function (exitCode, log) {
+            exitCode.should.equal(1);
+            log.should.eql([
+                'tests/fixtures/coffee.coffee:1 TODO Do something',
+                'tests/fixtures/coffee.coffee:3 FIXME Fix something',
+                '',
+            ]);
+            callback();
+        });
+    });
+
     it('should be ok with no files found', function (callback) {
         testCli(['*.impossible'], null, function (exitCode, log) {
             should.exist(log);

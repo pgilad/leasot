@@ -1,6 +1,8 @@
 import { BuiltinReporters, ExtensionsDb, ReporterName, Tag, TodoComment } from '../definitions.js';
 import { report } from '../index.js';
 
+export const reporterHelp = 'use reporter (table|terminal|json|xml|markdown|vscode|gitlab|raw)';
+
 /**
  * @hidden
  */

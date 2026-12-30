@@ -3,6 +3,7 @@
 import { program } from 'commander';
 import { readFileSync } from 'node:fs';
 import cli from './cli-reporter.js';
+import { reporterHelp } from './common.js';
 
 const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 
@@ -14,7 +15,7 @@ program
     .version(pkg.version)
     .argument('[file...]', 'JSON files or glob patterns to report')
     .option('-i, --ignore <patterns>', 'add ignore patterns', list, [])
-    .option('-r, --reporter [reporter]', 'use reporter (table|json|xml|markdown|vscode|raw) (default: table)', 'table')
+    .option('-r, --reporter [reporter]', reporterHelp, 'table')
     .option('-x, --exit-nicely', 'exit with exit code 0 even if todos/fixmes are found', false)
     .on('--help', function () {
         console.log('');

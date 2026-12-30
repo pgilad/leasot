@@ -191,6 +191,10 @@ export enum BuiltinReporters {
      */
     table = 'table',
     /**
+     * Print one file:line location per comment for terminal links.
+     */
+    terminal = 'terminal',
+    /**
      * Returns a markdown version of the todos customized for Visual Studio Code. The file names are
      * transformed as URLs and the line numbers as anchors which makes them clickable when the markdown
      * content produced with this reporter is opened on Visual Studio Code.

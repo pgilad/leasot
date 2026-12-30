@@ -61,7 +61,7 @@ Options:
   -A, --associate-parser [ext,parser]  associate unknown extensions with bundled parsers (parser optional / default: defaultParser) (default: {})
   -i, --ignore <patterns>              add ignore patterns (default: [])
   -I, --inline-files                   parse possible inline files (default: false)
-  -r, --reporter [reporter]            use reporter (table|json|xml|markdown|vscode|gitlab|raw) (default: table) (default: "table")
+  -r, --reporter [reporter]            use reporter (table|terminal|json|xml|markdown|vscode|gitlab|raw) (default: "table")
   -S, --skip-unsupported               skip unsupported filetypes (default: false)
   -t, --filetype [filetype]            force the filetype to parse. Useful for streams (default: .js)
   -T, --tags <tags>                    add additional comment types to find (alongside todo & fixme) (default: [])
@@ -100,6 +100,18 @@ Examples:
     $ leasot -A '.svelte,twigParser' -A '.svelte,defaultParser' 'frontend/*.svelte'
 ```
 
+### Open a comment from the terminal
+
+Use the `terminal` reporter in Leasot 15.1 or later to print each comment with its file and line number.
+
+```console
+$ leasot --reporter terminal src
+src/index.js:297 TODO @alex Add tests
+```
+
+In the VS Code terminal, Ctrl+click the location (Cmd+click on macOS) to open the file at that line.
+Use the `vscode` reporter for links in a Markdown preview.
+
 ### Usage in NPM scripts
 
 Use `leasot -x` in order to prevent exiting with a non-zero exit code. This is a good solution if you plan to
@@ -112,10 +124,42 @@ run `leasot` in a CI tool to generate todos.
         "todo-ci": "leasot -x --reporter markdown 'src/**/*.js' > TODO.md"
     },
     "devDependencies": {
-        "leasot": "^15.0.0"
+        "leasot": "^15.1.0"
     }
 }
 ```
+
+### GitHub Actions job summary
+
+This workflow adds a list of comments to the job summary on each pull request.
+Change the glob to match your source files.
+The `sed` command links each file to the commit that the workflow checked out.
+
+```yaml
+name: List TODOs
+on: pull_request
+permissions:
+  contents: read
+
+jobs:
+  todos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: List TODOs and FIXMEs
+        shell: bash
+        run: |
+          base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA"
+          npx --yes leasot@15 --exit-nicely --reporter markdown 'src/**/*.ts' |
+            sed "s|](|]($base/|" >> "$GITHUB_STEP_SUMMARY"
+```
+
+Adapted from [Pelle Wessman's workflow](https://github.com/pgilad/leasot/issues/340).
 
 ### Programmatic Installation
 

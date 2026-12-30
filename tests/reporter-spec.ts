@@ -19,6 +19,24 @@ async function getReport(filename: string, reporter: ReporterName, parseOptions:
 }
 
 describe('reporting', function () {
+    describe('terminal', function () {
+        it('preserves paths, references and custom tags without adding trailing spaces', async function () {
+            const output = await leasot.report(
+                [
+                    { file: 'src/my file.ts', line: 3, tag: 'TODO', ref: 'alex', text: 'Add tests' },
+                    { file: 'index.js', line: 12, tag: 'REVIEW', ref: '', text: '' },
+                ],
+                BuiltinReporters.terminal
+            );
+            eol.split(output).should.eql(['src/my file.ts:3 TODO @alex Add tests', 'index.js:12 REVIEW']);
+        });
+
+        it('returns an empty string for no comments', async function () {
+            const output = await leasot.report([], BuiltinReporters.terminal);
+            output.should.equal('');
+        });
+    });
+
     describe('vscode', function () {
         it('typescript', async function () {
             const file = getFixturePath('typescript.ts');
