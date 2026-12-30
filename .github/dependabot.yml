@@ -8,6 +8,10 @@ updates:
           time: '07:00'
           timezone: Israel
       open-pull-requests-limit: 5
+      ignore:
+          # Remove when TypeDoc supports TypeScript 7.
+          - dependency-name: typescript
+            update-types: ['version-update:semver-major']
     - package-ecosystem: github-actions
       directory: '/'
       schedule:
